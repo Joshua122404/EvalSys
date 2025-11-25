@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Teacher Evaluation List</title>
+  <style>
+    :root{
+      --card-bg: #ffffff;
+      --accent: #6e8efb;
+      --muted: #666;
+      --page-pad: 20px;
+      --max-w: 920px;
+    }
+
+    html,body{height:100%; margin:0; font-family:Inter, "Segoe UI", Roboto, Arial, sans-serif;}
+    body{
+      background: linear-gradient(180deg,#f6d365 0%, #fda085 100%);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      color:#222;
+      padding:var(--page-pad);
+    }
+
+    header{
+      width:100%;
+      max-width:var(--max-w);
+      margin-bottom:12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    header h1{
+      margin:0;
+      font-size:20px;
+      color:#fff;
+      text-shadow:0 1px 2px rgba(0,0,0,0.25);
+    }
+
+    .wrap{
+      width:100%;
+      max-width:var(--max-w);
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+
+    .category{
+      background:rgba(255,255,255,0.95);
+      border-radius:12px;
+      padding:18px;
+      box-shadow:0 6px 20px rgba(0,0,0,0.08);
+    }
+
+    .category-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+    }
+
+    .category-head h2{
+      margin:0;
+      font-size:18px;
+      color:var(--accent);
+    }
+
+    .teacher-list{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .teacher{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      padding:10px;
+      border-radius:10px;
+      background: #f7f7f7;
+      cursor:pointer;
+      transition:transform .18s ease, box-shadow .18s ease, background .18s;
+      border:1px solid rgba(0,0,0,0.04);
+    }
+    .teacher:hover{
+      transform:translateY(-4px);
+      box-shadow:0 8px 18px rgba(0,0,0,0.08);
+      background:#ffffff;
+    }
+
+    .teacher img{
+      width:64px;
+      height:64px;
+      border-radius:50%;
+      object-fit:cover;
+      flex-shrink:0;
+      border:2px solid rgba(0,0,0,0.06);
+    }
+
+    .teacher-info{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+
+    .teacher-info .name{
+      font-weight:600;
+      color:#222;
+      font-size:15px;
+      text-decoration:none;
+    }
+
+    .teacher-info .meta{
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .finish-wrap{
+      display:flex;
+      justify-content:center;
+      margin-top:12px;
+    }
+    .finish-btn{
+      padding:12px 20px;
+      border-radius:10px;
+      background:#66a6ff;
+      color:#fff;
+      font-weight:700;
+      border:none;
+      cursor:pointer;
+      box-shadow:0 6px 16px rgba(102,166,255,0.25);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Teacher Evaluation — Select a Teacher</h1>
+  </header>
+
+  <main class="wrap">
+
+    <!-- Example category -->
+    <section class="category">
+      <div class="category-head">
+        <h2>IT Teachers</h2>
+        <div style="font-size:13px;color:#666">Click a teacher to evaluate</div>
+      </div>
+
+      <div class="teacher-list">
+        <div class="teacher" data-teacher="Mr. John Doe">
+          <img src="images/it_teacher1.jpg" alt="Mr. John Doe">
+          <div class="teacher-info">
+            <a class="name">Mr. John Doe</a>
+            <div class="meta">IT Department — Programming & Networking</div>
+          </div>
+        </div>
+
+        <div class="teacher" data-teacher="Ms. Jane Smith">
+          <img src="images/it_teacher2.jpg" alt="Ms. Jane Smith">
+          <div class="teacher-info">
+            <a class="name">Ms. Jane Smith</a>
+            <div class="meta">IT Department — Web Development</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="finish-wrap">
+      <button id="finishBtn" class="finish-btn">Finish Evaluations & Generate Receipt</button>
+    </div>
+  </main>
+
+  <script>
+    // Make teacher cards clickable
+    document.querySelectorAll('.teacher').forEach(card => {
+      card.addEventListener('click', () => {
+        const t = card.dataset.teacher;
+        window.location.href = 'EvaluationForm.html?teacher=' + encodeURIComponent(t);
+      });
+    });
+
+    // Finish button (unchanged)
+    document.getElementById('finishBtn').addEventListener('click', () => {
+      const raw = localStorage.getItem('evaluations');
+      const evaluations = raw ? JSON.parse(raw) : [];
+
+      if (evaluations.length === 0) {
+        alert('You have not submitted any evaluations yet.');
+        return;
+      }
+
+      let receipt = `Evaluation Receipt\n\n`;
+      evaluations.forEach((ev, i) => {
+        receipt += `${i+1}. ${ev.teacher} — Rating: ${ev.rating}\nComments: ${ev.comments}\n\n`;
+      });
+
+      alert(receipt);
+    });
+  </script>
+</body>
+</html>

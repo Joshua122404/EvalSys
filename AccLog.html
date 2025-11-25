@@ -1,0 +1,161 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Account Login Options</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px;
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: #fff;
+            transition: background 0.5s ease;
+        }
+        h2 {
+            animation: fadeIn 1s ease forwards;
+        }
+        button {
+            padding: 12px 25px;
+            margin: 15px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background-color: #f7f6f6;
+            color: #6e8efb;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: scale(1.1);
+            background-color: #f1f1f1;
+        }
+        .form-container {
+            display: none;
+            margin-top: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 50px;
+            border-radius: 15px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            animation: slideDown 0.5s ease forwards;
+        }
+        form {
+            text-align: left;
+        }
+        input {
+            width: 95%;
+            padding: 10px;
+            margin: 9px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(-20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideDown {
+            0% { opacity: 0; transform: translateY(-30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <h2>Welcome</h2>
+
+    <button onclick="showLogin()">Log In</button>
+    <button onclick="showSignup()">Sign Up</button>
+
+    <div id="loginForm" class="form-container">
+        <h3>Log In</h3>
+        <form onsubmit="return loginUser()">
+            <label>Username</label>
+            <input type="text" id="loginUsername" required />
+
+            <label>Password</label>
+            <input type="password" id="loginPassword" required />
+
+            <button type="submit">Login</button>
+        </form>
+    </div>
+
+    <div id="signupForm" class="form-container">
+        <h3>Sign Up</h3>
+        <form onsubmit="return signupUser()">
+            <label>Student/Teacher ID</label>
+            <input type="text" id="signupID" required />
+
+            <label>Full Name</label>
+            <input type="text" id="signupName" required />
+
+            <label>Email</label>
+            <input type="email" id="signupEmail" required />
+
+            <label>Password</label>
+            <input type="password" id="signupPassword" required />
+
+            <label>Confirm Password</label>
+            <input type="password" id="signupConfirmPassword" required />
+
+            <button type="submit">Create Account</button>
+        </form>
+    </div>
+
+    <script>
+        let users = [];
+
+        function showLogin() {
+            document.getElementById("loginForm").style.display = "block";
+            document.getElementById("signupForm").style.display = "none";
+        }
+
+        function showSignup() {
+            document.getElementById("signupForm").style.display = "block";
+            document.getElementById("loginForm").style.display = "none";
+        }
+
+        function signupUser() {
+            const id = document.getElementById('signupID').value;
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return false;
+            }
+
+            users.push({id, name, email, password});
+            alert('Account created successfully! Please log in.');
+            showLogin();
+            return false;
+        }
+
+        function loginUser() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const user = users.find(u => u.name === username && u.password === password);
+            if(user){
+                alert('Login successful! Redirecting to evaluation page.');
+                window.location.href = 'Eval.html';
+            } else {
+                alert('Invalid username or password!');
+            }
+            return false;
+        }
+    </script>
+</body>
+</html>
+

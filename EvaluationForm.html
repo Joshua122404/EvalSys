@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Evaluation Form</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #89f7fe, #66a6ff);
+        margin: 0;
+        padding: 20px;
+        color: #333;
+    }
+    .container {
+        max-width: 900px;
+        margin: auto;
+        background: rgba(255,255,255,0.95);
+        padding: 25px;
+        border-radius: 12px;
+    }
+    h2, h3 {
+        text-align: center;
+        color: #333;
+    }
+    label {
+        font-weight: bold;
+        display: block;
+        margin-top: 15px;
+    }
+    input, select, textarea {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+    textarea { resize: none; }
+
+    /* Stack labels above buttons */
+    .label-button-group {
+        display: flex;
+        flex-direction: column;
+        margin-top: 15px;
+        gap: 8px;
+    }
+
+    .button-group, .button-group-10, .button-group-yn {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .button-group button,
+    .button-group-10 button,
+    .button-group-yn button {
+        padding: 10px 18px;
+        border: none;
+        border-radius: 8px;
+        background-color: #d9e7ff;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+
+    .button-group button.active,
+    .button-group-10 button.active,
+    .button-group-yn button.active {
+        background-color: #4a90e2;
+        color: white;
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    button[type="submit"] {
+        margin-top: 25px;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 8px;
+        background-color: #66a6ff;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+        width: 100%;
+    }
+    button[type="submit"]:hover {
+        background-color: #4785d1;
+        transform: scale(1.05);
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Teacher Evaluation Form</h2>
+
+    <form onsubmit="return submitEvaluation()">
+
+        <!-- Teacher Name -->
+        <label>Teacher Name</label>
+        <input type="text" id="teacherName" readonly>
+
+        <h3>Student Information</h3>
+
+        <label>Student ID Number</label>
+        <input type="text" id="studentID" required>
+
+        <label>Subject</label>
+        <input type="text" id="subject" required>
+
+        <label>Degree Program</label>
+        <input type="text" id="degree" required>
+
+        <label>Year Level</label>
+        <select id="yearLevel" required>
+            <option value="">-- Select --</option>
+            <option>1st Year</option>
+            <option>2nd Year</option>
+            <option>3rd Year</option>
+            <option>4th Year</option>
+        </select>
+
+        <label>Status</label>
+        <select id="status" required>
+            <option value="">-- Select --</option>
+            <option>Regular</option>
+            <option>Irregular</option>
+        </select>
+
+        <label>Gender</label>
+        <select id="gender" required>
+            <option value="">-- Select --</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Prefer not to say</option>
+        </select>
+
+        <h3>PART I: Teacher’s Performance Appraising Tool (Scale 1–4)</h3>
+        <div id="part1"></div>
+
+        <h3>PART II: As a Student (Scale 1–4)</h3>
+        <div id="part2"></div>
+
+        <h3>Overall Satisfaction (Scale 1–10)</h3>
+        <div class="label-button-group">
+            <label>How satisfied are you with your learning experience?</label>
+            <div id="satisfaction" class="button-group-10"></div>
+        </div>
+        <input type="hidden" id="satisfactionValue" required>
+
+        <div class="label-button-group">
+            <label>Will you recommend this subject/teacher?</label>
+            <div id="recommendation" class="button-group-yn">
+                <button type="button" onclick="setRecommend('Yes', this)">Yes</button>
+                <button type="button" onclick="setRecommend('No', this)">No</button>
+            </div>
+        </div>
+        <input type="hidden" id="recommendValue" required>
+
+        <label>Additional Comments</label>
+        <textarea id="comments" rows="5" placeholder="Write your comments..."></textarea>
+
+        <button type="submit">Submit Evaluation</button>
+    </form>
+</div>
+
+<script>
+    const part1Questions = [
+        "Knows subject matter well and presents clearly",
+        "Proficient in English/Filipino/Japanese",
+        "Employs appropriate teaching methods",
+        "Uses visual aids effectively",
+        "Manages class well and commands respect",
+        "Uses class time productively",
+        "Engages students with questions",
+        "Gives relevant subject requirements",
+        "Gives well-paced learning tasks",
+        "Behaves professionally"
+    ];
+
+    const part2Questions = [
+        "I come to class prepared",
+        "I participate actively in class",
+        "I submit requirements on time",
+        "I show respect to my teacher and classmates",
+        "I manage my study time properly"
+    ];
+
+    function makeRatingSection(containerId, questions) {
+        const container = document.getElementById(containerId);
+        questions.forEach((q, i) => {
+            const div = document.createElement("div");
+            div.classList.add("label-button-group");
+            div.innerHTML = `
+                <label>${q}</label>
+                <div class="button-group" id="${containerId}-q${i}">
+                    ${[1,2,3,4].map(n => `<button type="button" onclick="setRating('${containerId}', ${i}, ${n}, this)">${n}</button>`).join("")}
+                </div>
+                <input type="hidden" id="${containerId}-value-${i}" required>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    makeRatingSection("part1", part1Questions);
+    makeRatingSection("part2", part2Questions);
+
+    function setRating(section, index, value, btn) {
+        document.getElementById(`${section}-value-${index}`).value = value;
+        btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+    }
+
+    // Satisfaction 1–10
+    const satisfactionDiv = document.getElementById("satisfaction");
+    for (let i = 1; i <= 10; i++) {
+        satisfactionDiv.innerHTML += `<button type="button" onclick="setSatisfaction(${i}, this)">${i}</button>`;
+    }
+
+    function setSatisfaction(value, btn) {
+        document.getElementById("satisfactionValue").value = value;
+        btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+    }
+
+    function setRecommend(value, btn) {
+        document.getElementById("recommendValue").value = value;
+        btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+    }
+
+    // Teacher name from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const teacher = urlParams.get("teacher")?.replace(/\+/g,' ') || '';
+    document.getElementById("teacherName").value = teacher;
+
+    function submitEvaluation() {
+        // TODO: Save to database later
+        alert("Evaluation submitted successfully!");
+        window.location.href = "Eval.html"; // redirect back to teacher list
+        return false;
+    }
+</script>
+
+</body>
+</html>
